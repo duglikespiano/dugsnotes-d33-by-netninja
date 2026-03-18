@@ -18,4 +18,7 @@ const angles = pie([
 	{ name: 'gaming', cost: 200 },
 ]);
 
-console.log(angles);
+const arcPath = d3
+	.arc()
+	.outerRadius(dimensions.radius)
+	.innerRarius(dimensions.radius / 2);
