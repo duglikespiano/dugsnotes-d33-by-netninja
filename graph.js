@@ -31,20 +31,25 @@ const updateGraph = (data) => {
 	color.domain(data.map((d) => d.name));
 
 	// handle the exit selection
-	paths.exit().remove();
+	paths.exit().transition().duration(750).attrTween('d', arcTweenExit).remove();
 
 	// handle the current DOM path updates
-	paths.attr('d', arcPath);
+	paths.attr('d', arcPath).transition().duration(750).attrTween('d', arcTweenUpdate);
 
 	// handle the current DOM path updates
 	paths
 		.enter()
 		.append('path')
 		.attr('class', 'arc')
-		.attr('d', arcPath)
 		.attr('stroke', '#fff')
 		.attr('stroke-width', 3)
-		.attr('fill', (d) => color(d.data.name));
+		.each(function (d) {
+			this._current = d;
+		})
+		.attr('fill', (d) => color(d.data.name))
+		.transition()
+		.duration(750)
+		.attrTween('d', arcTweenEnter);
 };
 
 let graphData = [];
@@ -73,3 +78,31 @@ onSnapshot(connectedDb, (snapshot) => {
 	});
 	updateGraph(graphData);
 });
+
+function arcTweenEnter(d) {
+	const i = d3.interpolate(d.endAngle, d.startAngle);
+	return function (t) {
+		d.startAngle = i(t);
+		return arcPath(d);
+	};
+}
+
+function arcTweenExit(d) {
+	const i = d3.interpolate(d.startAngle, d.endAngle);
+	return function (t) {
+		d.startAngle = i(t);
+		return arcPath(d);
+	};
+}
+
+function arcTweenUpdate(d) {
+	// interpolate between the two objects
+	const i = d3.interpolate(this._current, d);
+
+	// update the current prop with new updated data
+	this._current = i(1);
+
+	return function (t) {
+		return arcPath(i(t));
+	};
+}
