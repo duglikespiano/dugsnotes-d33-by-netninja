@@ -21,9 +21,12 @@ const arcPath = d3
 	.outerRadius(dimensions.radius)
 	.innerRadius(dimensions.radius / 2);
 
+const color = d3.scaleOrdinal(d3['schemeSet3']);
+
 const updateGraph = (data) => {
-	console.log(data);
 	const paths = graph.selectAll('path').data(pie(data));
+
+	color.domain(data.map((d) => d.name));
 
 	paths
 		.enter()
@@ -32,7 +35,7 @@ const updateGraph = (data) => {
 		.attr('d', arcPath)
 		.attr('stroke', '#fff')
 		.attr('stroke-width', 3)
-		.attr('fill', '#000');
+		.attr('fill', (d) => color(d.data.name));
 };
 
 const graphData = [];
