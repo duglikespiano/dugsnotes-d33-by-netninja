@@ -6,7 +6,6 @@ import {
 	MESSAGING_SENDER_ID,
 	APP_ID,
 	COLLECTION_NAME,
-	DOCUMENT_NAME,
 } from '/env.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
 import { getFirestore, collection } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';

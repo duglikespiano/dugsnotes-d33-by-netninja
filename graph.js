@@ -1,3 +1,7 @@
+import { onSnapshot } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
+import { PIECHART_VALUE } from './env.js';
+import { connectedDb } from './firebase.js';
+
 const dimensions = { height: 300, width: 300, radius: 150 };
 const center = { x: dimensions.width / 2 + 5, y: dimensions.height / 2 + 5 };
 const svg = d3
@@ -10,15 +14,50 @@ const graph = svg.append('g').attr('transform', `translate(${center.x}, ${center
 const pie = d3
 	.pie()
 	.sort(null)
-	.value((data) => data.cost);
-
-const angles = pie([
-	{ name: 'rent', cost: 500 },
-	{ name: 'bills', cost: 300 },
-	{ name: 'gaming', cost: 200 },
-]);
+	.value((data) => Number(data[PIECHART_VALUE]));
 
 const arcPath = d3
 	.arc()
 	.outerRadius(dimensions.radius)
-	.innerRarius(dimensions.radius / 2);
+	.innerRadius(dimensions.radius / 2);
+
+const updateGraph = (data) => {
+	console.log(data);
+	const paths = graph.selectAll('path').data(pie(data));
+
+	paths
+		.enter()
+		.append('path')
+		.attr('class', 'arc')
+		.attr('d', arcPath)
+		.attr('stroke', '#fff')
+		.attr('stroke-width', 3)
+		.attr('fill', '#000');
+};
+
+const graphData = [];
+onSnapshot(connectedDb, (snapshot) => {
+	snapshot.docChanges().forEach((change) => {
+		// if (change.type === 'added') console.log('Added: ', change.doc.data());
+		// if (change.type === 'modified') console.log('Modified: ', change.doc.data());
+		// if (change.type === 'removed') console.log('Removed: ', change.doc.id, change.doc.data());
+
+		const doc = { ...change.doc.data(), id: change.doc.id };
+
+		switch (change.type) {
+			case 'added':
+				graphData.push(doc);
+				break;
+			case 'modified':
+				const index = graphData.findIndex((item) => item.id === doc.id);
+				graphData[index] = doc;
+				break;
+			case 'removed':
+				graphData = graphData.filter((item) => item.id !== doc.id);
+				break;
+			default:
+				break;
+		}
+	});
+	updateGraph(graphData);
+});
