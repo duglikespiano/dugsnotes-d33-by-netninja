@@ -23,12 +23,19 @@ const arcPath = d3
 
 const color = d3.scaleOrdinal(d3['schemeSet3']);
 
+const legendGroup = svg.append('g').attr('transform', `translate(${dimensions.width + 40}, 10)`);
+const legend = d3.legendColor().shape('circle').shapePadding(10).scale(color);
+
 const updateGraph = (data) => {
 	// join enhanced data to path elements
 	const paths = graph.selectAll('path').data(pie(data));
 
 	// update color scale domain
 	color.domain(data.map((d) => d.name));
+
+	// update and call legend
+	legendGroup.call(legend);
+	legendGroup.selectAll('text').attr('fill', '#fff');
 
 	// handle the exit selection
 	paths.exit().transition().duration(750).attrTween('d', arcTweenExit).remove();
