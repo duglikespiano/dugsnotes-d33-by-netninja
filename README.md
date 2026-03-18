@@ -15,7 +15,7 @@
 
 - 프로젝트명 : dugsnotes_d33_netninja
 - 관련URL : https://www.udemy.com/course/build-data-uis-with-d3-firebase/
-- 기간 : 2026.03.18 - 진행중
+- 기간 : 2026.03.18 - 2026.03.18
 - 기술스택 : </br>
   <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=HTML5&logoColor=white">
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=CSS3&logoColor=white">
