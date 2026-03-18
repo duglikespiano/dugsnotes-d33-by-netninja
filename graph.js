@@ -24,10 +24,19 @@ const arcPath = d3
 const color = d3.scaleOrdinal(d3['schemeSet3']);
 
 const updateGraph = (data) => {
+	// join enhanced data to path elements
 	const paths = graph.selectAll('path').data(pie(data));
 
+	// update color scale domain
 	color.domain(data.map((d) => d.name));
 
+	// handle the exit selection
+	paths.exit().remove();
+
+	// handle the current DOM path updates
+	paths.attr('d', arcPath);
+
+	// handle the current DOM path updates
 	paths
 		.enter()
 		.append('path')
@@ -38,7 +47,7 @@ const updateGraph = (data) => {
 		.attr('fill', (d) => color(d.data.name));
 };
 
-const graphData = [];
+let graphData = [];
 onSnapshot(connectedDb, (snapshot) => {
 	snapshot.docChanges().forEach((change) => {
 		// if (change.type === 'added') console.log('Added: ', change.doc.data());
